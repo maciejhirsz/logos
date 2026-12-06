@@ -15,7 +15,9 @@ The update also added some major new features and a handful of breaking changes.
 
 - Dot repetitions such as `.*` and `.+` are now supported. Due to the related
   supported pitfalls, they are disallowed by default, but can be used if you pass
-  the attribute argument `allow_greedy = true` or if you make them non-greedy.
+  the attribute argument `allow_greedy = true`. Non-greedy repetitions such as
+  `.*?` are rejected instead, since logos always matches the longest possible
+  token and a lazy repetition behaves exactly like a greedy one.
   For more information, see [Common performance
   pitfalls](./common-regex.md#common-performance-pitfalls).
 - Logos now precisely follows regex match semantics. Before 0.16.0, repetitions

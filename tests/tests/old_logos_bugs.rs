@@ -467,7 +467,7 @@ mod issue_246 {
 
     #[derive(Logos, Debug, PartialEq)]
     enum Token246 {
-        #[regex(r#"""".*?""""#)]
+        #[regex(r#""""[^"]*""""#)]
         Triple,
     }
 
