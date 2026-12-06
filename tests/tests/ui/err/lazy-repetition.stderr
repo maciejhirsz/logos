@@ -1,0 +1,23 @@
+error: This pattern contains a non-greedy (lazy) repetition, i.e. `*?`, `+?`, `??` or `{m,n}?`. Logos always matches the longest possible token, so a lazy repetition behaves exactly like a greedy one here. Rewrite the pattern so it does not rely on laziness, for example with a more specific character class, or match the opening token and find the end in a callback.
+ --> tests/ui/err/lazy-repetition.rs:5:13
+  |
+5 |     #[regex(r"/\*.*?\*/")]
+  |             ^^^^^^^^^^^^
+
+error: This pattern contains a non-greedy (lazy) repetition, i.e. `*?`, `+?`, `??` or `{m,n}?`. Logos always matches the longest possible token, so a lazy repetition behaves exactly like a greedy one here. Rewrite the pattern so it does not rely on laziness, for example with a more specific character class, or match the opening token and find the end in a callback.
+  --> tests/ui/err/lazy-repetition.rs:10:14
+   |
+10 | #[logos(skip r"[ \t\n]+?")]
+   |              ^^^^^^^^^^^^
+
+error: This pattern contains a non-greedy (lazy) repetition, i.e. `*?`, `+?`, `??` or `{m,n}?`. Logos always matches the longest possible token, so a lazy repetition behaves exactly like a greedy one here. Rewrite the pattern so it does not rely on laziness, for example with a more specific character class, or match the opening token and find the end in a callback.
+  --> tests/ui/err/lazy-repetition.rs:18:13
+   |
+18 |     #[regex(r"ab??")]
+   |             ^^^^^^^
+
+error: This pattern contains a non-greedy (lazy) repetition, i.e. `*?`, `+?`, `??` or `{m,n}?`. Logos always matches the longest possible token, so a lazy repetition behaves exactly like a greedy one here. Rewrite the pattern so it does not rely on laziness, for example with a more specific character class, or match the opening token and find the end in a callback.
+  --> tests/ui/err/lazy-repetition.rs:24:13
+   |
+24 |     #[regex(r"ab{1,3}?")]
+   |             ^^^^^^^^^^^

@@ -102,6 +102,7 @@ pub fn generate(input: TokenStream) -> TokenStream {
             }
         };
         greedy_dotall_check(&skip, &pattern, &mut parser);
+        lazy_repetition_check(&skip, &pattern, &mut parser);
 
         let default_priority = pattern.priority();
         pats.push(
@@ -240,6 +241,7 @@ pub fn generate(input: TokenStream) -> TokenStream {
                     };
 
                     greedy_dotall_check(&definition, &pattern, &mut parser);
+                    lazy_repetition_check(&definition, &pattern, &mut parser);
                     let default_priority = pattern.priority();
                     pats.push(
                         Leaf::new(definition.literal.span(), pattern)
@@ -436,10 +438,25 @@ fn greedy_dotall_check(definition: &Definition, pattern: &Pattern, parser: &mut 
                 "This pattern contains an unbounded greedy dot repetition, i.e. `.*` or `.+` ",
                 "(or a character class that is equivalent to a dot, i.e., `[^\\n]*`). ",
                 "This will cause the entirety of the input to be read for every token. ",
-                "Consider making your repetition non-greedy or changing it to a more ",
-                "specific character class. If this is the intended behavior, add ",
+                "Consider changing it to a more specific character class. ",
+                "If this is the intended behavior, add ",
                 "#[regex(..., allow_greedy = true)] or",
                 "#[logos(skip(..., allow_greedy = true))]"
+            ),
+            definition.literal.span(),
+        );
+    }
+}
+
+fn lazy_repetition_check(definition: &Definition, pattern: &Pattern, parser: &mut Parser) {
+    if pattern.check_for_lazy() {
+        parser.err(
+            concat!(
+                "This pattern contains a non-greedy (lazy) repetition, i.e. `*?`, `+?`, `??` ",
+                "or `{m,n}?`. Logos always matches the longest possible token, so a lazy ",
+                "repetition behaves exactly like a greedy one here. Rewrite the pattern so it ",
+                "does not rely on laziness, for example with a more specific character class, ",
+                "or match the opening token and find the end in a callback."
             ),
             definition.literal.span(),
         );

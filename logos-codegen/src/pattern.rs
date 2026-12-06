@@ -104,6 +104,25 @@ impl Pattern {
         Self::has_greedy_all(&self.hir)
     }
 
+    pub fn check_for_lazy(&self) -> bool {
+        Self::has_lazy(&self.hir)
+    }
+
+    fn has_lazy(hir: &Hir) -> bool {
+        match hir.kind() {
+            HirKind::Repetition(repetition) => {
+                !repetition.greedy || Self::has_lazy(&repetition.sub)
+            }
+            HirKind::Empty => false,
+            HirKind::Literal(_literal) => false,
+            HirKind::Class(_class) => false,
+            HirKind::Look(_look) => false,
+            HirKind::Capture(capture) => Self::has_lazy(&capture.sub),
+            HirKind::Concat(hirs) => hirs.iter().any(Self::has_lazy),
+            HirKind::Alternation(hirs) => hirs.iter().any(Self::has_lazy),
+        }
+    }
+
     fn has_greedy_all(hir: &Hir) -> bool {
         match hir.kind() {
             HirKind::Repetition(repetition) => {

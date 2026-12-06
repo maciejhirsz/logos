@@ -41,8 +41,11 @@ file before returning the next token. Since this is almost never the intended
 behavior, logos returns a compile-time error by default when encountering
 patterns containing `.*` and `.+`. If this is truly your intention, you can add
 the flag `allow_greedy = true` to your `#[regex]` attribute. But first
-consider whether you can instead use a non-greedy repetition, which would also
-resolve the performance concern.
+consider whether you can instead use a more specific character class, which
+would also resolve the performance concern. Note that a non-greedy repetition
+such as `.*?` does not help here: logos always matches the longest possible
+token, so a lazy repetition behaves exactly like a greedy one, and patterns
+containing one are rejected with a compile-time error.
 
 For reference, **Logos** parses regexes using the `regex-syntax` and
 `regex-automata` crates, and transforms the deterministic finite automata
