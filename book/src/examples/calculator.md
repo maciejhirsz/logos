@@ -85,7 +85,7 @@ Our calculator supports the following tokens:
 
 ## 3. Parser
 
-While it is easy enough to manually implement a parser in this case (e.g., [Pratt parsing](https://en.wikipedia.org/wiki/Operator-precedence_parser#Pratt_parsing)), let's just use the [`chumsky`](https://github.com/zesterer/chumsky) crate, which is a popular parser combinator library in Rust.
+While it is easy enough to manually implement a parser in this case (e.g., [Pratt parsing](https://en.wikipedia.org/wiki/Operator-precedence_parser#Pratt_parsing)), let's just use the [`chumsky`](https://codeberg.org/zesterer/chumsky) crate, which is a popular parser combinator library in Rust.
 
 ### 3.1 AST Definition
 
@@ -105,7 +105,7 @@ Note that
 
 ### 3.2 Parser Implementation
 
-Next, we define the parser. The code may look a bit complicated if you are not familiar with parser combinator libraries, but it is actually quite simple. See [Chumsky's official tutorial](https://github.com/zesterer/chumsky/blob/main/tutorial.md) for the details.
+Next, we define the parser. The code may look a bit complicated if you are not familiar with parser combinator libraries, but it is actually quite simple. See [Chumsky's official tutorial](https://docs.rs/chumsky/latest/chumsky/guide/_07_tutorial/index.html) for the details.
 
 ```rust,no_run,noplayground
 {{#include ../../../examples/calculator.rs:parser}}
