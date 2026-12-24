@@ -99,7 +99,7 @@ impl Pattern {
         }
     }
 
-    /// Return true if this pattern contains a non-greedy `.+` or `.*`
+    /// Return true if this pattern contains a greedy `.+` or `.*`
     pub fn check_for_greedy_all(&self) -> bool {
         Self::has_greedy_all(&self.hir)
     }
@@ -111,7 +111,7 @@ impl Pattern {
                 let is_unbounded = repetition.max.is_none();
                 let is_greedy = repetition.greedy;
 
-                is_dot && is_unbounded && is_greedy
+                (is_dot && is_unbounded && is_greedy) || Self::has_greedy_all(&repetition.sub)
             }
             HirKind::Empty => false,
             HirKind::Literal(_literal) => false,
