@@ -415,3 +415,19 @@ fn debug() {
         "Lexer { source: \"\", extras: MockExtras { spaces: 0, line_breaks: 0, numbers: 0, byte_size: 0 }, .. }"
     );
 }
+
+#[test]
+fn bump_out_of_bounds_leaves_lexer_unchanged() {
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+
+    for n in [1, 3, usize::MAX] {
+        // "é" is 2 bytes long
+        let mut lex = Token::lexer("uint8é");
+        assert_eq!(lex.next(), Some(Ok(Token::Uint)));
+
+        assert!(catch_unwind(AssertUnwindSafe(|| lex.bump(n))).is_err());
+        assert_eq!(lex.span(), 0..5);
+        assert_eq!(lex.slice(), "uint8");
+        assert_eq!(lex.remainder(), "é");
+    }
+}
