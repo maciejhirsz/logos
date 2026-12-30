@@ -150,5 +150,48 @@ fn bench_count_ok(c: &mut Criterion) {
     }
 }
 
-criterion_group!(benches, bench_iterate, bench_count_ok);
+#[derive(Logos)]
+enum TemplateToken {
+    #[regex("[^$]+")]
+    Text,
+    #[token("${")]
+    Interpolation,
+}
+
+fn count_template_tokens(s: &str) -> usize {
+    let mut text = TemplateToken::lexer(s);
+    let mut count = 0;
+    while let Some(token) = text.next() {
+        count += 1;
+        if let TemplateToken::Interpolation = token.expect("invalid template text") {
+            let mut expr = text.morph::<Token>();
+            loop {
+                count += 1;
+                match expr.next() {
+                    Some(Ok(Token::BraceClose)) => break,
+                    Some(Ok(_)) => {}
+                    _ => panic!("invalid interpolation"),
+                }
+            }
+            text = expr.morph();
+        }
+    }
+    count
+}
+
+fn bench_morph(c: &mut Criterion) {
+    let source = r#"<a href="/${repo.owner}/${repo.name}/pull/${pr.number}">
+    ${pr.title} by ${pr.author.login}
+</a>"#;
+    // Six text spans, ten interpolation delimiters and seventeen expression tokens.
+    assert_eq!(count_template_tokens(source), 33);
+
+    let mut group = c.benchmark_group("morph");
+    group.throughput(Throughput::Bytes(source.len() as u64));
+    group.bench_with_input("string_interpolation", &source, |b, &s| {
+        b.iter(|| count_template_tokens(s))
+    });
+}
+
+criterion_group!(benches, bench_iterate, bench_count_ok, bench_morph);
 criterion_main!(benches);
